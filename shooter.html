@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>射击游戏</title>
+    <link rel="stylesheet" href="shooter.css">
+</head>
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <h1>太空射击</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">得分:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">陨石:</span>
+                    <span id="meteors-destroyed">0</span>/5
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">生命值:</span>
+                    <span id="health">100</span>
+                </div>
+            </div>
+        </header>
+        
+        <main class="game-main">
+            <div class="game-canvas-container">
+                <canvas id="gameCanvas" width="800" height="600"></canvas>
+                <div class="game-over" id="gameOver" style="display: none;">
+                    <h2>游戏结束</h2>
+                    <p>最终得分: <span id="final-score">0</span></p>
+                    <button id="restart-btn">重新开始</button>
+                </div>
+                <div class="upgrade-panel" id="upgradePanel" style="display: none;">
+                    <h2>飞船升级</h2>
+                    <p>选择一项升级:</p>
+                    <div class="upgrade-options">
+                        <button class="upgrade-btn" data-upgrade="fireRate">
+                            <h3>射速加快</h3>
+                            <p>减少射击冷却时间</p>
+                        </button>
+                        <button class="upgrade-btn" data-upgrade="damage">
+                            <h3>攻击力更强</h3>
+                            <p>增加子弹伤害</p>
+                        </button>
+                        <button class="upgrade-btn" data-upgrade="speed">
+                            <h3>移动速度更快</h3>
+                            <p>增加飞船移动速度</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="game-footer">
+            <p>使用方向键或WASD移动，空格键射击！</p>
+        </footer>
+    </div>
+    
+    <script src="shooter.js"></script>
+</body>
+</html>

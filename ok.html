@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>堆堆猪 - 益智消除小游戏</title>
+    <style>
+        * {
+            user-select: none;
+            touch-action: manipulation;
+        }
+        body {
+            background: linear-gradient(135deg, #f5a623 0%, #f7d44a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, sans-serif;
+        }
+        .game-container {
+            background: rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 15px;
+            max-width: 500px;
+            width: 100%;
+        }
+        .game-panel {
+            background: #8B6914;
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        /* 头部信息 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .score-card {
+            background: #f5e6c8;
+            border-radius: 20px;
+            padding: 8px 16px;
+            text-align: center;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
+        }
+        .score-card .label {
+            font-size: 12px;
+            color: #8B6914;
+        }
+        .score-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #5a3e0b;
+        }
+        .slot-area {
+            background: #e8d5b5;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .slot-title {
+            font-size: 12px;
+            color: #8B6914;
+            margin-bottom: 8px;
+        }
+        .slots {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .slot {
+            width: 55px;
+            height: 55px;
+            background: #fff0d0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: inset 0 0 0 2px #d4b87a;
+            transition: all 0.1s;
+        }
+        .slot.filled {
+            background: #ffe4a0;
+            transform: scale(0.95);
+        }
+        /* 堆叠区域 */
+        .stack-area {
+            background: #d4b87a;
+            border-radius: 25px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 350px;
+        }
+        .stack-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            position: relative;
+        }
+        .tile {
+            aspect-ratio: 1;
+            background: #fff5e0;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 0 #b8954a;
+            position: relative;
+        }
+        .tile:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b8954a;
+        }
+        .tile.disabled {
+            opacity: 0.5;
+            filter: blur(1px);
+            pointer-events: none;
+        }
+        .tile.dimmed {
+            opacity: 0.4;
+        }
+        /* 技能栏 */
+        .skills {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .skill-btn {
+            background: #4a6a3b;
+            border: none;
+            color: white;
+            padding: 10px 5px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .skill-btn:active {
+            transform: scale(0.95);
+        }
+        .skill-btn.disabled {
+            background: #888;
+            opacity: 0.5;
+        }
+        .skill-badge {
+            font-size: 10px;
+            display: block;
+            color: #ffd966;
+        }
+        /* 底部按钮 */
+        .bottom-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .action-btn {
+            flex: 1;
+            background: #f5a623;
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+        .game-status {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+        }
+        @media (max-width: 450px) {
+            .tile { font-size: 28px; }
+            .slot { width: 45px; height: 45px; font-size: 28px; }
+            .skill-btn { font-size: 10px; padding: 8px 3px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-panel">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="score-card">
+                <div class="label"> 得分</div>
+                <div class="value" id="score">0</div>
+            </div>
+            <div class="score-card">
+                <div class="label"> 最高分</div>
+                <div class="value" id="bestScore">0</div>
+            </div>
+            <div class="score-card">
+                <div class="label">⭐ 金币</div>
+                <div class="value" id="coins">0</div>
+            </div>
+        </div>
+        <!-- 卡槽区域 -->
+        <div class="slot-area">
+            <div class="slot-title"> 临时卡槽 (最多7格)</div>
+            <div class="slots" id="slots"></div>
+        </div>
+        <!-- 堆叠区域 -->
+        <div class="stack-area">
+            <div class="stack-grid" id="stackGrid"></div>
+        </div>
+        <!-- 技能系统（独家特色！） -->
+        <div class="skills">
+            <button class="skill-btn" id="skillPeek">
+                ️ 透视
+                <span class="skill-badge">Lv.1</span>
+            </button>
+            <button class="skill-btn" id="skillShuffle">
+                 洗牌
+                <span class="skill-badge">Lv.1</span>
+            </button>
+            <button class="skill-btn" id="skillUndo">
+                ⏪ 撤销
+                <span class="skill-badge">Lv.1</span>
+            </button>
+            <button class="skill-btn" id="skillBomb">
+                 炸弹
+                <span class="skill-badge">Lv.1</span>
+            </button>
+        </div>
+        <!-- 底部按钮 -->
+        <div class="bottom-buttons">
+            <button class="action-btn" id="newGameBtn"> 新游戏</button>
+            <button class="action-btn" id="watchAdBtn"> 看广告+100金币</button>
+        </div>
+        <div class="game-status" id="gameStatus"></div>
+    </div>
+</div>
+<script>
+    // 游戏配置
+    let gameState = {
+        score: 0,
+        coins: 100,
+        slots: [],           // 卡槽中的方块
+        stacks: [],          // 堆叠的方块（二维数组，每列是一个栈）
+        history: [],         // 历史记录（用于撤销）
+        gameActive: true,
+        skillLevels: { peek: 1, shuffle: 1, undo: 1, bomb: 1 }
+    };
+    // 动物表情
+    const ANIMALS = ['', '', '', '', '', '', '', '', '', '', '', ''];
+    // DOM元素
+    const slotsContainer = document.getElementById('slots');
+    const stackGrid = document.getElementById('stackGrid');
+    const scoreElement = document.getElementById('score');
+    const bestScoreElement = document.getElementById('bestScore');
+    const coinsElement = document.getElementById('coins');
+    const gameStatus = document.getElementById('gameStatus');
+    // 加载最高分
+    let bestScore = localStorage.getItem('piggyBestScore') || 0;
+    bestScoreElement.textContent = bestScore;
+    // 初始化卡槽UI
+    function updateSlotsUI() {
+        slotsContainer.innerHTML = '';
+        for(let i = 0; i < 7; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'slot';
+            if(gameState.slots[i]) {
+                slot.classList.add('filled');
+                slot.textContent = gameState.slots[i];
+            } else {
+                slot.textContent = '';
+            }
+            slotsContainer.appendChild(slot);
+        }
+    }
+    // 生成堆叠方块（4列，每列随机深度）
+    function generateStacks() {
+        const stacks = [[], [], [], []];
+        // 每列深度5-8层
+        for(let col = 0; col < 4; col++) {
+            const depth = 5 + Math.floor(Math.random() * 4);
+            for(let row = 0; row < depth; row++) {
+                const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+                stacks[col].push(animal);
+            }
+        }
+        return stacks;
+    }
+    // 更新堆叠UI（考虑遮挡关系）
+    function updateStacksUI() {
+        // 找到最大深度
+        let maxDepth = 0;
+        for(let col = 0; col < 4; col++) {
+            maxDepth = Math.max(maxDepth, gameState.stacks[col].length);
+        }
+        // 动态调整网格行数
+        stackGrid.style.gridTemplateRows = `repeat(${maxDepth}, 1fr)`;
+        // 清空并重建
+        stackGrid.innerHTML = '';
+        for(let row = maxDepth - 1; row >= 0; row--) {
+            for(let col = 0; col < 4; col++) {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                const stackHeight = gameState.stacks[col].length;
+                const index = stackHeight - 1 - row;
+                if(index >= 0 && index < stackHeight) {
+                    tile.textContent = gameState.stacks[col][index];
+                    // 只有顶层（row=0）可点击
+                    if(row === 0) {
+                        tile.onclick = () => pickTile(col);
+                    } else {
+                        tile.classList.add('disabled');
+                        // 显示模糊效果表示被遮挡
+                        if(row > 0) tile.classList.add('dimmed');
+                    }
+                } else {
+                    tile.textContent = '';
+                    tile.style.background = '#b8954a';
+                    tile.style.boxShadow = 'none';
+                }
+                stackGrid.appendChild(tile);
+            }
+        }
+    }
+    // 拾取方块
+    function pickTile(col) {
+        if(!gameState.gameActive) return;
+        if(gameState.stacks[col].length === 0) return;
+        // 保存历史
+        saveHistory();
+        // 取出顶层方块
+        const animal = gameState.stacks[col].pop();
+        // 添加到卡槽
+        let added = false;
+        for(let i = 0; i < 7; i++) {
+            if(!gameState.slots[i]) {
+                gameState.slots[i] = animal;
+                added = true;
+                break;
+            }
+        }
+        if(!added) {
+            // 卡槽满了，游戏结束
+            gameState.gameActive = false;
+            gameStatus.textContent = ' 卡槽满了！游戏结束！点击新游戏继续';
+            updateStacksUI();
+            updateSlotsUI();
+            return;
+        }
+        // 检查卡槽中是否有可消除的对子
+        checkAndEliminate();
+        // 更新UI
+        updateStacksUI();
+        updateSlotsUI();
+        // 检查胜利
+        checkWin();
+    }
+    // 检查并消除卡槽中的对子
+    function checkAndEliminate() {
+        let eliminated = true;
+        let roundScore = 0;
+        while(eliminated) {
+            eliminated = false;
+            // 找相同的动物
+            const counts = {};
+            for(let i = 0; i < 7; i++) {
+                if(gameState.slots[i]) {
+                    counts[gameState.slots[i]] = (counts[gameState.slots[i]] || 0) + 1;
+                }
+            }
+            for(const [animal, count] of Object.entries(counts)) {
+                if(count >= 2) {
+                    eliminated = true;
+                    // 消除一对
+                    let eliminatedCount = 0;
+                    for(let i = 0; i < 7 && eliminatedCount < 2; i++) {
+                        if(gameState.slots[i] === animal) {
+                            gameState.slots[i] = null;
+                            eliminatedCount++;
+                        }
+                    }
+                    roundScore += 10;
+                    // 播放消除音效感（视觉反馈）
+                    gameStatus.textContent = ` 消除了一对 ${animal}！ +10分`;
+                    setTimeout(() => {
+                        if(gameState.gameActive) gameStatus.textContent = '';
+                    }, 800);
+                }
+            }
+        }
+        if(roundScore > 0) {
+            gameState.score += roundScore;
+            gameState.coins += Math.floor(roundScore / 2);
+            updateScoreUI();
+            // 更新最高分
+            if(gameState.score > bestScore) {
+                bestScore = gameState.score;
+                bestScoreElement.textContent = bestScore;
+                localStorage.setItem('piggyBestScore', bestScore);
+            }
+        }
+    }
+    // 保存历史（用于撤销）
+    function saveHistory() {
+        gameState.history.push({
+            slots: [...gameState.slots],
+            stacks: JSON.parse(JSON.stringify(gameState.stacks)),
+            score: gameState.score
+        });
+        // 只保留最近10步
+        if(gameState.history.length > 10) gameState.history.shift();
+    }
+    // 撤销
+    function undo() {
+        if(!gameState.gameActive) return;
+        if(gameState.history.length === 0) {
+            gameStatus.textContent = '⚠️ 没有可撤销的步骤了';
+            setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1000);
+            return;
+        }
+        const last = gameState.history.pop();
+        gameState.slots = last.slots;
+        gameState.stacks = last.stacks;
+        gameState.score = last.score;
+        updateStacksUI();
+        updateSlotsUI();
+        updateScoreUI();
+        gameStatus.textContent = '⏪ 撤销成功！';
+        setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1000);
+    }
+    // 透视技能
+    function peek() {
+        if(!gameState.gameActive) return;
+        const level = gameState.skillLevels.peek;
+        const peekDepth = level === 1 ? 3 : 5;
+        let message = ' 透视：';
+        for(let col = 0; col < 4; col++) {
+            const stack = gameState.stacks[col];
+            if(stack.length > 0) {
+                const nextItems = [];
+                for(let i = 1; i <= Math.min(peekDepth, stack.length - 1); i++) {
+                    nextItems.push(stack[stack.length - 1 - i]);
+                }
+                if(nextItems.length > 0) {
+                    message += ` 列${col+1}:${nextItems.join('')}`;
+                }
+            }
+        }
+        gameStatus.textContent = message;
+        setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 3000);
+    }
+    // 洗牌技能
+    function shuffle() {
+        if(!gameState.gameActive) return;
+        if(gameState.coins < 50) {
+            gameStatus.textContent = ' 金币不足50，看广告赚金币吧！';
+            setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1500);
+            return;
+        }
+        saveHistory();
+        gameState.coins -= 50;
+        // 收集所有剩余方块
+        let allTiles = [];
+        for(let col = 0; col < 4; col++) {
+            allTiles = allTiles.concat(gameState.stacks[col]);
+        }
+        allTiles = allTiles.concat(gameState.slots.filter(s => s !== null));
+        // 打乱
+        for(let i = allTiles.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [allTiles[i], allTiles[j]] = [allTiles[j], allTiles[i]];
+        }
+        // 重新分配到卡槽和堆叠
+        // 先填满卡槽（空位）
+        const newSlots = new Array(7).fill(null);
+        let tileIdx = 0;
+        // 卡槽优先填满
+        for(let i = 0; i < 7 && tileIdx < allTiles.length; i++) {
+            newSlots[i] = allTiles[tileIdx++];
+        }
+        // 剩下的放回堆叠（4列均匀分配）
+        const newStacks = [[], [], [], []];
+        let col = 0;
+        while(tileIdx < allTiles.length) {
+            newStacks[col % 4].push(allTiles[tileIdx++]);
+            col++;
+        }
+        gameState.slots = newSlots;
+        gameState.stacks = newStacks;
+        updateStacksUI();
+        updateSlotsUI();
+        updateScoreUI();
+        gameStatus.textContent = ' 洗牌完成！';
+        setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1000);
+        checkAndEliminate();
+    }
+    // 炸弹技能
+    function bomb() {
+        if(!gameState.gameActive) return;
+        if(gameState.coins < 80) {
+            gameStatus.textContent = ' 金币不足80，看广告赚金币吧！';
+            setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1500);
+            return;
+        }
+        saveHistory();
+        gameState.coins -= 80;
+        const level = gameState.skillLevels.bomb;
+        const bombCount = level === 1 ? 3 : 5;
+        let eliminated = 0;
+        for(let col = 0; col < 4 && eliminated < bombCount; col++) {
+            if(gameState.stacks[col].length > 0) {
+                gameState.stacks[col].pop();
+                eliminated++;
+            }
+        }
+        updateStacksUI();
+        updateScoreUI();
+        gameStatus.textContent = ` 炸掉了 ${eliminated} 个方块！`;
+        setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1000);
+    }
+    // 检查胜利
+    function checkWin() {
+        let allEmpty = true;
+        for(let col = 0; col < 4; col++) {
+            if(gameState.stacks[col].length > 0) {
+                allEmpty = false;
+                break;
+            }
+        }
+        let slotsEmpty = true;
+        for(let i = 0; i < 7; i++) {
+            if(gameState.slots[i] !== null) {
+                slotsEmpty = false;
+                break;
+            }
+        }
+        if(allEmpty && slotsEmpty) {
+            gameState.gameActive = false;
+            gameStatus.textContent = ' 恭喜通关！你太厉害了！ ';
+        }
+    }
+    // 更新分数UI
+    function updateScoreUI() {
+        scoreElement.textContent = gameState.score;
+        coinsElement.textContent = gameState.coins;
+    }
+    // 新游戏
+    function newGame() {
+        gameState = {
+            score: 0,
+            coins: gameState.coins,  // 保留金币
+            slots: new Array(7).fill(null),
+            stacks: generateStacks(),
+            history: [],
+            gameActive: true,
+            skillLevels: gameState.skillLevels || { peek: 1, shuffle: 1, undo: 1, bomb: 1 }
+        };
+        updateStacksUI();
+        updateSlotsUI();
+        updateScoreUI();
+        gameStatus.textContent = ' 新游戏！点击小猪开始消除～';
+        setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1500);
+    }
+    // 看广告加金币（模拟激励视频）
+    function watchAd() {
+        gameStatus.textContent = ' 正在播放广告... (5秒)';
+        const btn = document.getElementById('watchAdBtn');
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        let countdown = 5;
+        const interval = setInterval(() => {
+            countdown--;
+            gameStatus.textContent = ` 广告倒计时 ${countdown} 秒...`;
+            if(countdown <= 0) {
+                clearInterval(interval);
+                gameState.coins += 100;
+                updateScoreUI();
+                gameStatus.textContent = '✅ 获得 +100 金币！';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                setTimeout(() => {
+                    if(gameState.gameActive) gameStatus.textContent = '';
+                }, 2000);
+            }
+        }, 1000);
+    }
+    // 技能升级
+    function upgradeSkill(skillName) {
+        const cost = 200;
+        if(gameState.coins < cost) {
+            gameStatus.textContent = ` 金币不足${cost}，无法升级`;
+            setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1000);
+            return;
+        }
+        const currentLevel = gameState.skillLevels[skillName];
+        if(currentLevel >= 3) {
+            gameStatus.textContent = `✨ 技能已满级！`;
+            setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1000);
+            return;
+        }
+        gameState.coins -= cost;
+        gameState.skillLevels[skillName]++;
+        updateScoreUI();
+        // 更新按钮文字
+        const btnMap = { peek: 'skillPeek', shuffle: 'skillShuffle', undo: 'skillUndo', bomb: 'skillBomb' };
+        const btn = document.getElementById(btnMap[skillName]);
+        const badge = btn.querySelector('.skill-badge');
+        badge.textContent = `Lv.${gameState.skillLevels[skillName]}`;
+        gameStatus.textContent = ` ${skillName === 'peek' ? '透视' : skillName === 'shuffle' ? '洗牌' : skillName === 'undo' ? '撤销' : '炸弹'} 升级到 Lv.${gameState.skillLevels[skillName]}！`;
+        setTimeout(() => { if(gameState.gameActive) gameStatus.textContent = ''; }, 1500);
+    }
+    // 初始化
+    function init() {
+        newGame();
+        // 绑定技能按钮（长按升级，点击使用）
+        const peekBtn = document.getElementById('skillPeek');
+        const shuffleBtn = document.getElementById('skillShuffle');
+        const undoBtn = document.getElementById('skillUndo');
+        const bombBtn = document.getElementById('skillBomb');
+        peekBtn.onclick = () => peek();
+        shuffleBtn.onclick = () => shuffle();
+        undoBtn.onclick = () => undo();
+        bombBtn.onclick = () => bomb();
+        // 长按升级（移动端用touchstart计时）
+        let pressTimer;
+        let currentSkill = null;
+        function startPress(skill, name) {
+            pressTimer = setTimeout(() => {
+                upgradeSkill(name);
+            }, 800);
+            currentSkill = skill;
+        }
+        function cancelPress() {
+            if(pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+            }
+        }
+        peekBtn.addEventListener('mousedown', () => startPress(peekBtn, 'peek'));
+        peekBtn.addEventListener('mouseup', cancelPress);
+        peekBtn.addEventListener('mouseleave', cancelPress);
+        peekBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startPress(peekBtn, 'peek'); });
+        peekBtn.addEventListener('touchend', cancelPress);
+        shuffleBtn.addEventListener('mousedown', () => startPress(shuffleBtn, 'shuffle'));
+        shuffleBtn.addEventListener('mouseup', cancelPress);
+        shuffleBtn.addEventListener('mouseleave', cancelPress);
+        shuffleBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startPress(shuffleBtn, 'shuffle'); });
+        shuffleBtn.addEventListener('touchend', cancelPress);
+        undoBtn.addEventListener('mousedown', () => startPress(undoBtn, 'undo'));
+        undoBtn.addEventListener('mouseup', cancelPress);
+        undoBtn.addEventListener('mouseleave', cancelPress);
+        undoBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startPress(undoBtn, 'undo'); });
+        undoBtn.addEventListener('touchend', cancelPress);
+        bombBtn.addEventListener('mousedown', () => startPress(bombBtn, 'bomb'));
+        bombBtn.addEventListener('mouseup', cancelPress);
+        bombBtn.addEventListener('mouseleave', cancelPress);
+        bombBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startPress(bombBtn, 'bomb'); });
+        bombBtn.addEventListener('touchend', cancelPress);
+        document.getElementById('newGameBtn').onclick = () => newGame();
+        document.getElementById('watchAdBtn').onclick = () => watchAd();
+    }
+    init();
+</script>
+</body>
+</html>
+
+

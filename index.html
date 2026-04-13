@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>砍树游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <h1>砍树游戏</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">木材:</span>
+                    <span id="wood-count">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">斧头等级:</span>
+                    <span id="axe-level">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">伤害:</span>
+                    <span id="axe-damage">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">砍伐速度:</span>
+                    <span id="chop-speed">300ms</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">暴击率:</span>
+                    <span id="crit-chance">0%</span>
+                </div>
+            </div>
+        </header>
+        
+        <main class="game-main">
+            <div class="tree-section">
+                <div class="tree" id="tree">
+                    <div class="tree-top"></div>
+                    <div class="tree-trunk">
+                        <div class="health-bar-container">
+                            <div class="health-bar" id="health-bar"></div>
+                            <span class="health-text" id="health-text">100/100</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="axe" id="axe">
+                    <div class="axe-head"></div>
+                    <div class="axe-handle"></div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="chop-btn" id="chop-btn">砍树</button>
+                <div class="upgrades-container">
+                    <div class="upgrade-section">
+                        <h3>升级伤害</h3>
+                        <p>伤害: <span id="damage-level">1</span></p>
+                        <p>升级需要: <span id="damage-cost">10</span> 木材</p>
+                        <button class="upgrade-btn" id="upgrade-damage-btn">升级伤害</button>
+                    </div>
+                    
+                    <div class="upgrade-section">
+                        <h3>升级速度</h3>
+                        <p>速度: <span id="speed-level">1</span></p>
+                        <p>升级需要: <span id="speed-cost">15</span> 木材</p>
+                        <button class="upgrade-btn" id="upgrade-speed-btn">升级速度</button>
+                    </div>
+                    
+                    <div class="upgrade-section">
+                        <h3>升级暴击</h3>
+                        <p>暴击率: <span id="crit-level">0%</span></p>
+                        <p>升级需要: <span id="crit-cost">20</span> 木材</p>
+                        <button class="upgrade-btn" id="upgrade-crit-btn">升级暴击</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="game-footer">
+            <p>点击"砍树"按钮或按空格键来砍伐树木！</p>
+        </footer>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

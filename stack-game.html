@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>堆叠方块</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .game-container {
+            position: relative;
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 0;
+        }
+        
+        h1 {
+            position: relative;
+            z-index: 20;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        /* 顶部状态栏 */
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .top-bar-left {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .top-bar-right {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin-right: 40px; /* 为暂停按钮留出空间 */
+        }
+        
+        /* 暂停按钮 */
+        .pause-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            color: white;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 15;
+            transition: all 0.3s ease;
+        }
+        
+        .pause-button:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        /* 暂停菜单 */
+        .pause-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        
+        .pause-menu h3 {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        
+        .pause-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 80%;
+            max-width: 200px;
+        }
+        
+        .pause-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .resume-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .resume-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+        
+        .restart-pause-btn {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .restart-pause-btn:hover {
+            background-color: #f57c00;
+            transform: scale(1.05);
+        }
+        
+        .home-pause-btn {
+            background-color: #666;
+            color: white;
+        }
+        
+        .home-pause-btn:hover {
+            background-color: #555;
+            transform: scale(1.05);
+        }
+        
+        .score-item.high-score-updated {
+            color: #ffd700;
+            transform: scale(1.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .score-container {
+            display: none; /* 隐藏旧的得分显示 */
+            justify-content: space-between;
+            width: 300px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #666;
+        }
+        
+        canvas {
+            border: 2px solid #333;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            animation: slideInFromBottom 0.5s ease-out forwards;
+        }
+        
+        @keyframes slideInFromBottom {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .revive-window {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            z-index: 15;
+            width: 80%;
+            max-width: 300px;
+        }
+        
+        .revive-window h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .revive-window p {
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        
+        .revive-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .revive-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .watch-ad-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .watch-ad-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+        
+        .end-game-btn {
+            background-color: #666;
+            color: white;
+        }
+        
+        .end-game-btn:hover {
+            background-color: #555;
+        }
+        
+        .game-over h2 {
+            font-size: 32px;
+            margin-bottom: 30px;
+        }
+        
+        .game-stats {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .stat-item {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .game-over p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .restart-btn {
+            width: 80%;
+            max-width: 300px;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .restart-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+        
+        .home-btn {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #666;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .home-btn:hover {
+            background-color: #555;
+        }
+        
+        .new-record {
+            font-size: 24px;
+            color: #FFD700;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-top: 10px;
+            animation: pulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        
+        .perfect-message {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 5;
+        }
+        
+        .feedback-message {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 5;
+        }
+        
+        .animate {
+            animation: feedback 1s ease-out;
+        }
+        
+        @keyframes feedback {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+            25% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            75% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="top-bar">
+            <div class="top-bar-left">🏆 最高: <span id="maxScore">0</span> 层</div>
+            <div class="top-bar-right">第 <span id="currentScore">0</span> 层</div>
+        </div>
+        <div class="pause-button" onclick="playButtonSound(); togglePause();">⏸</div>
+        <h1>堆叠方块</h1>
+        <canvas id="gameCanvas" width="300" height="400"></canvas>
+        <div class="perfect-message" id="perfectMessage">Perfect！</div>
+        <div class="feedback-message" id="feedbackMessage"></div>
+        <div class="revive-window" id="reviveWindow">
+            <h3>最后的机会</h3>
+            <p>只差一点点！看个短片，让方块磁力校准，继续挑战？</p>
+            <div class="revive-buttons">
+                <button class="revive-btn watch-ad-btn" onclick="playButtonSound(); watchAd();">观看广告</button>
+                <button class="revive-btn end-game-btn" onclick="playButtonSound(); endGameAfterRevive();">结束游戏</button>
+            </div>
+        </div>
+        <div class="pause-menu" id="pauseMenu">
+            <h3>游戏暂停</h3>
+            <div class="pause-buttons">
+                <button class="pause-btn resume-btn" onclick="playButtonSound(); resumeGame();">继续游戏</button>
+                <button class="pause-btn restart-pause-btn" onclick="playButtonSound(); restartGame();">重新开始</button>
+                <button class="pause-btn home-pause-btn" onclick="playButtonSound(); window.location.reload();">返回主页</button>
+            </div>
+        </div>
+        <div class="game-over" id="gameOver">
+            <h2>游戏结束!</h2>
+            <div class="game-stats">
+                <div class="stat-item">本次堆叠: <span id="finalScore">0</span> 层</div>
+                <div class="stat-item">历史最高: <span id="finalHighScore">0</span> 层</div>
+                <div class="new-record" id="newRecord" style="display: none;">🎉 新纪录！🎉</div>
+            </div>
+            <button class="restart-btn" onclick="playButtonSound(); restartGame();">↻ 再来一局</button>
+            <button class="home-btn" onclick="playButtonSound(); window.location.reload();">返回主页</button>
+        </div>
+    </div>
+    
+    <script>
+        // 游戏常量
+        const CANVAS_WIDTH = 300;
+        const CANVAS_HEIGHT = 400;
+        const BASE_BLOCK_WIDTH = 120; // 减小初始方块宽度
+        const BLOCK_HEIGHT = 15; // 减小方块高度
+        const INITIAL_MOVE_SPEED = 1.5; // 减慢移动速度
+        const SPEED_INCREMENT = 0.05; // 减慢速度递增
+        const FALL_SPEED = 5;
+        const GRAVITY = 0.2;
+        const PERFECT_THRESHOLD = 2; // 完美对齐的误差范围
+        const BASE_Y = CANVAS_HEIGHT - BLOCK_HEIGHT;
+        
+        // 音频上下文和音量设置
+        let audioContext = null;
+        let masterVolume = 0.5; // 默认音量50%
+        let audioInitialized = false;
+        
+        // 初始化音频上下文（需要在用户交互后调用）
+        function initAudio() {
+            if (audioInitialized) return;
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                audioInitialized = true;
+            } catch (e) {
+                console.log('Web Audio API not supported');
+            }
+        }
+        
+        // 通用播放音效函数
+        function playSound(frequency, type, duration, volume) {
+            if (!audioContext || !audioInitialized) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            
+            // 应用主音量控制
+            const finalVolume = volume * masterVolume;
+            gainNode.gain.setValueAtTime(finalVolume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        // 完美对齐音效（两个音符和弦）
+        function playPerfectSound() {
+            if (!audioContext || !audioInitialized) return;
+            
+            // 第一个音符：800Hz，持续0.06秒
+            const oscillator1 = audioContext.createOscillator();
+            const gainNode1 = audioContext.createGain();
+            
+            oscillator1.connect(gainNode1);
+            gainNode1.connect(audioContext.destination);
+            
+            oscillator1.type = 'sine';
+            oscillator1.frequency.setValueAtTime(800, audioContext.currentTime);
+            
+            const finalVolume1 = 1.0 * masterVolume;
+            gainNode1.gain.setValueAtTime(finalVolume1, audioContext.currentTime);
+            gainNode1.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.06);
+            
+            oscillator1.start(audioContext.currentTime);
+            oscillator1.stop(audioContext.currentTime + 0.06);
+            
+            // 第二个音符：1200Hz，持续0.1秒
+            const oscillator2 = audioContext.createOscillator();
+            const gainNode2 = audioContext.createGain();
+            
+            oscillator2.connect(gainNode2);
+            gainNode2.connect(audioContext.destination);
+            
+            oscillator2.type = 'sine';
+            oscillator2.frequency.setValueAtTime(1200, audioContext.currentTime + 0.06);
+            
+            const finalVolume2 = 1.0 * masterVolume;
+            gainNode2.gain.setValueAtTime(finalVolume2, audioContext.currentTime + 0.06);
+            gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.16);
+            
+            oscillator2.start(audioContext.currentTime + 0.06);
+            oscillator2.stop(audioContext.currentTime + 0.16);
+        }
+        
+        // 普通落地音效
+        function playLandingSound() {
+            if (!audioContext || !audioInitialized) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(500, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(450, audioContext.currentTime + 0.08);
+            
+            const finalVolume = 0.6 * masterVolume;
+            gainNode.gain.setValueAtTime(finalVolume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.08);
+        }
+        
+        // 切除音效（白噪声）
+        function playCutSound() {
+            if (!audioContext || !audioInitialized) return;
+            
+            // 创建白噪声
+            const bufferSize = audioContext.sampleRate * 0.03;
+            const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const data = buffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            
+            const source = audioContext.createBufferSource();
+            const gainNode = audioContext.createGain();
+            
+            source.buffer = buffer;
+            source.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            const finalVolume = 0.3 * masterVolume;
+            gainNode.gain.setValueAtTime(finalVolume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.03);
+            
+            source.start(audioContext.currentTime);
+            source.stop(audioContext.currentTime + 0.03);
+        }
+        
+        // 鼓励提示音效
+        function playFeedbackSound(type) {
+            if (!audioContext || !audioInitialized) return;
+            
+            let frequency;
+            switch (type) {
+                case 'perfect':
+                    frequency = 1000;
+                    break;
+                case 'good':
+                    frequency = 700;
+                    break;
+                case 'keep':
+                    frequency = 500;
+                    break;
+                case 'close':
+                    frequency = 300;
+                    break;
+                default:
+                    frequency = 500;
+            }
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            
+            const finalVolume = 0.5 * masterVolume;
+            gainNode.gain.setValueAtTime(finalVolume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.05);
+        }
+        
+        // 游戏结束音效（三个音符下行）
+        function playGameOverSound() {
+            if (!audioContext || !audioInitialized) return;
+            
+            // 第一个音符：600Hz，持续0.15秒
+            const oscillator1 = audioContext.createOscillator();
+            const gainNode1 = audioContext.createGain();
+            
+            oscillator1.connect(gainNode1);
+            gainNode1.connect(audioContext.destination);
+            
+            oscillator1.type = 'sine';
+            oscillator1.frequency.setValueAtTime(600, audioContext.currentTime);
+            
+            const finalVolume = 0.7 * masterVolume;
+            gainNode1.gain.setValueAtTime(finalVolume, audioContext.currentTime);
+            gainNode1.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            
+            oscillator1.start(audioContext.currentTime);
+            oscillator1.stop(audioContext.currentTime + 0.15);
+            
+            // 第二个音符：500Hz，持续0.15秒
+            const oscillator2 = audioContext.createOscillator();
+            const gainNode2 = audioContext.createGain();
+            
+            oscillator2.connect(gainNode2);
+            gainNode2.connect(audioContext.destination);
+            
+            oscillator2.type = 'sine';
+            oscillator2.frequency.setValueAtTime(500, audioContext.currentTime + 0.15);
+            
+            gainNode2.gain.setValueAtTime(finalVolume, audioContext.currentTime + 0.15);
+            gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator2.start(audioContext.currentTime + 0.15);
+            oscillator2.stop(audioContext.currentTime + 0.3);
+            
+            // 第三个音符：400Hz，持续0.15秒
+            const oscillator3 = audioContext.createOscillator();
+            const gainNode3 = audioContext.createGain();
+            
+            oscillator3.connect(gainNode3);
+            gainNode3.connect(audioContext.destination);
+            
+            oscillator3.type = 'sine';
+            oscillator3.frequency.setValueAtTime(400, audioContext.currentTime + 0.3);
+            
+            gainNode3.gain.setValueAtTime(finalVolume, audioContext.currentTime + 0.3);
+            gainNode3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.45);
+            
+            oscillator3.start(audioContext.currentTime + 0.3);
+            oscillator3.stop(audioContext.currentTime + 0.45);
+        }
+        
+        // 按钮点击音效
+        function playButtonSound() {
+            if (!audioContext || !audioInitialized) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(900, audioContext.currentTime);
+            
+            const finalVolume = 0.4 * masterVolume;
+            gainNode.gain.setValueAtTime(finalVolume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.04);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.04);
+        }
+        
+        // 结束页面弹出音效（350Hz→550Hz双音）
+        function playEndPageSound() {
+            if (!audioContext || !audioInitialized) return;
+            
+            // 第一个音符：350Hz，持续0.1秒
+            const oscillator1 = audioContext.createOscillator();
+            const gainNode1 = audioContext.createGain();
+            
+            oscillator1.connect(gainNode1);
+            gainNode1.connect(audioContext.destination);
+            
+            oscillator1.type = 'sine';
+            oscillator1.frequency.setValueAtTime(350, audioContext.currentTime);
+            
+            const finalVolume = 0.5 * masterVolume;
+            gainNode1.gain.setValueAtTime(finalVolume, audioContext.currentTime);
+            gainNode1.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator1.start(audioContext.currentTime);
+            oscillator1.stop(audioContext.currentTime + 0.1);
+            
+            // 第二个音符：550Hz，持续0.15秒
+            const oscillator2 = audioContext.createOscillator();
+            const gainNode2 = audioContext.createGain();
+            
+            oscillator2.connect(gainNode2);
+            gainNode2.connect(audioContext.destination);
+            
+            oscillator2.type = 'sine';
+            oscillator2.frequency.setValueAtTime(550, audioContext.currentTime + 0.1);
+            
+            gainNode2.gain.setValueAtTime(finalVolume, audioContext.currentTime + 0.1);
+            gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+            
+            oscillator2.start(audioContext.currentTime + 0.1);
+            oscillator2.stop(audioContext.currentTime + 0.25);
+        }
+        
+        // 游戏状态
+        let gameState = {
+            currentBlock: {
+                x: -BASE_BLOCK_WIDTH,
+                y: 20,
+                width: BASE_BLOCK_WIDTH,
+                direction: 1, // 1: 向右, -1: 向左
+                fallSpeed: 0
+            },
+            stack: [],
+            score: 0,
+            highScore: parseInt(localStorage.getItem('stackGameHighScore')) || 0,
+            gameOver: false,
+            paused: false,
+            falling: false,
+            particles: [],
+            moveSpeed: INITIAL_MOVE_SPEED,
+            baseWidth: BASE_BLOCK_WIDTH,
+            reviveUsed: false, // 是否已经使用了续命机会
+            lastBlock: null // 上一个被切没的方块
+        };
+        
+        // DOM元素
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const finalHighScoreElement = document.getElementById('finalHighScore');
+        const newRecordElement = document.getElementById('newRecord');
+        const perfectMessage = document.getElementById('perfectMessage');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const currentScoreElement = document.getElementById('currentScore');
+        const maxScoreElement = document.getElementById('maxScore');
+        const maxScoreItem = maxScoreElement.parentElement;
+        const reviveWindow = document.getElementById('reviveWindow');
+        
+        // 初始化
+        function init() {
+            // 初始化堆栈，添加一个基础方块
+            gameState.stack.push({
+                x: (CANVAS_WIDTH - BASE_BLOCK_WIDTH) / 2,
+                y: BASE_Y,
+                width: BASE_BLOCK_WIDTH
+            });
+            
+            // 生成第一个当前方块
+            generateNextBlock();
+            
+            // 更新最高分显示
+            highScoreElement.textContent = gameState.highScore;
+            maxScoreElement.textContent = gameState.highScore;
+            currentScoreElement.textContent = '0';
+            
+            // 开始游戏循环
+            gameLoop();
+            
+            // 事件监听（添加音频初始化）
+            canvas.addEventListener('click', () => {
+                initAudio();
+                dropBlock();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    initAudio();
+                    dropBlock();
+                }
+            });
+        }
+        
+        // 游戏主循环
+        function gameLoop() {
+            if (gameState.gameOver || gameState.paused) return;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            
+            // 绘制堆栈
+            drawStack();
+            
+            // 绘制当前方块（确保在所有元素上方）
+            drawCurrentBlock();
+            
+            // 更新当前方块位置
+            updateCurrentBlock();
+            
+            // 处理方块下落
+            if (gameState.falling) {
+                updateFallingBlock();
+            }
+            
+            // 处理粒子效果
+            updateParticles();
+            
+            // 继续游戏循环
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // 暂停/恢复游戏
+        function togglePause() {
+            gameState.paused = !gameState.paused;
+            const pauseMenu = document.getElementById('pauseMenu');
+            
+            if (gameState.paused) {
+                pauseMenu.style.display = 'flex';
+            } else {
+                pauseMenu.style.display = 'none';
+                gameLoop();
+            }
+        }
+        
+        // 恢复游戏
+        function resumeGame() {
+            gameState.paused = false;
+            document.getElementById('pauseMenu').style.display = 'none';
+            gameLoop();
+        }
+        
+        // 绘制堆栈
+        function drawStack() {
+            gameState.stack.forEach((block, index) => {
+                // 颜色渐变
+                let hue = 120 - (index * 5);
+                
+                // 接近最高分时光变色
+                if (gameState.score >= gameState.highScore - 2 && gameState.score > 0) {
+                    hue = 45; // 金色
+                    if (gameState.score >= gameState.highScore) {
+                        hue = 0; // 红色
+                    }
+                }
+                
+                const color = `hsl(${hue}, 70%, 50%)`;
+                
+                ctx.save();
+                ctx.translate(block.x, block.y + BLOCK_HEIGHT / 2);
+                ctx.scale(1, block.scaleY || 1);
+                ctx.translate(-block.x, -(block.y + BLOCK_HEIGHT / 2));
+                
+                ctx.fillStyle = color;
+                ctx.fillRect(block.x, block.y, block.width, BLOCK_HEIGHT);
+                
+                // 绘制边框，增加立体感
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(block.x, block.y, block.width, BLOCK_HEIGHT);
+                
+                ctx.restore();
+            });
+        }
+        
+        // 绘制当前方块
+        function drawCurrentBlock() {
+            const block = gameState.currentBlock;
+            
+            // 颜色随得分变化
+            let hue = 210;
+            if (gameState.score >= gameState.highScore - 2 && gameState.score > 0) {
+                hue = 45; // 金色
+                if (gameState.score >= gameState.highScore) {
+                    hue = 0; // 红色
+                }
+            }
+            
+            ctx.fillStyle = `hsl(${hue}, 70%, 50%)`;
+            ctx.fillRect(block.x, block.y, block.width, BLOCK_HEIGHT);
+            
+            // 绘制边框
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(block.x, block.y, block.width, BLOCK_HEIGHT);
+        }
+        
+        // 更新当前方块位置
+        function updateCurrentBlock() {
+            if (gameState.falling) return;
+            
+            const block = gameState.currentBlock;
+            
+            // 自动水平移动
+            block.x += gameState.moveSpeed * block.direction;
+            
+            // 边界检测，碰到边缘时反向
+            if (block.direction === 1 && block.x + block.width >= CANVAS_WIDTH) {
+                // 碰到右侧边缘，反向向左
+                block.direction = -1;
+                block.x = CANVAS_WIDTH - block.width;
+            } else if (block.direction === -1 && block.x <= 0) {
+                // 碰到左侧边缘，反向向右
+                block.direction = 1;
+                block.x = 0;
+            }
+        }
+        
+        // 下落方块
+        function dropBlock() {
+            if (gameState.falling || gameState.gameOver) return;
+            gameState.falling = true;
+            gameState.currentBlock.fallSpeed = FALL_SPEED;
+        }
+        
+        // 更新下落方块
+        function updateFallingBlock() {
+            const currentBlock = gameState.currentBlock;
+            const topBlock = gameState.stack[gameState.stack.length - 1];
+            
+            // 应用重力加速
+            currentBlock.fallSpeed += GRAVITY;
+            
+            // 计算下落距离
+            currentBlock.y += currentBlock.fallSpeed;
+            
+            // 检测是否接触到堆栈
+            if (currentBlock.y + BLOCK_HEIGHT >= topBlock.y) {
+                // 计算对齐情况
+                const overlapStart = Math.max(currentBlock.x, topBlock.x);
+                const overlapEnd = Math.min(
+                    currentBlock.x + currentBlock.width,
+                    topBlock.x + topBlock.width
+                );
+                
+                const overlapWidth = overlapEnd - overlapStart;
+                
+                // 检查是否有重叠
+                if (overlapWidth > 0) {
+                    // 检查是否完美对齐
+                    const isPerfect = Math.abs(currentBlock.x - topBlock.x) < PERFECT_THRESHOLD && 
+                                     Math.abs((currentBlock.x + currentBlock.width) - (topBlock.x + topBlock.width)) < PERFECT_THRESHOLD;
+                    
+                    // 计算新方块的位置和宽度
+                    const newBlock = {
+                        x: overlapStart,
+                        y: topBlock.y - BLOCK_HEIGHT,
+                        width: overlapWidth,
+                        scaleY: 1 // 用于挤压拉伸效果
+                    };
+                    
+                    // 添加到堆栈
+                    gameState.stack.push(newBlock);
+                    
+                    // 应用落地挤压效果
+                    applyLandingEffect(newBlock);
+                    
+                    // 播放落地音效
+                    playLandingSound();
+                    
+                    // 更新得分
+                    gameState.score++;
+                    scoreElement.textContent = gameState.score;
+                    currentScoreElement.textContent = gameState.score;
+                    
+                    // 检查是否打破最高分
+                    if (gameState.score > gameState.highScore) {
+                        // 更新最高分
+                        gameState.highScore = gameState.score;
+                        highScoreElement.textContent = gameState.highScore;
+                        
+                        // 更新最高纪录显示并添加动画效果
+                        maxScoreElement.textContent = gameState.highScore;
+                        maxScoreItem.classList.add('high-score-updated');
+                        
+                        // 3秒后移除动画效果
+                        setTimeout(() => {
+                            maxScoreItem.classList.remove('high-score-updated');
+                        }, 3000);
+                        
+                        localStorage.setItem('stackGameHighScore', gameState.highScore);
+                    }
+                    
+                    // 完美对齐反馈
+                    if (isPerfect) {
+                        showPerfectAnimation();
+                        // 播放完美对齐音效
+                        playPerfectSound();
+                    } else {
+                        // 计算切除面积百分比
+                        const totalArea = currentBlock.width;
+                        const cutArea = totalArea - overlapWidth;
+                        const cutPercentage = (cutArea / totalArea) * 100;
+                        
+                        // 显示分级鼓励
+                        showFeedbackMessage(cutPercentage);
+                        
+                        // 生成切除粒子效果
+                        generateCutParticles(currentBlock, topBlock);
+                        
+                        // 播放切除音效
+                        playCutSound();
+                    }
+                    
+                    // 更新基础宽度
+                    gameState.baseWidth = overlapWidth;
+                    
+                    // 增加移动速度
+                    gameState.moveSpeed += SPEED_INCREMENT;
+                    
+                    // 生成下一个方块
+                    generateNextBlock();
+                } else {
+                    // 保存上一个被切没的方块
+                    gameState.lastBlock = {...currentBlock};
+                    // 游戏结束
+                    endGame();
+                }
+                
+                gameState.falling = false;
+            }
+        }
+        
+        // 生成下一个方块
+        function generateNextBlock() {
+            // 交替移动方向
+            const nextDirection = gameState.currentBlock.direction * -1;
+            
+            // 根据方向设置起始位置（从屏幕内开始，靠近边缘）
+            const startX = nextDirection === 1 ? 0 : CANVAS_WIDTH - gameState.baseWidth;
+            
+            gameState.currentBlock = {
+                x: startX,
+                y: 20,
+                width: gameState.baseWidth,
+                direction: nextDirection,
+                fallSpeed: 0
+            };
+        }
+        
+        // 应用落地挤压效果
+        function applyLandingEffect(block) {
+            // 开始挤压效果
+            let scale = 0.8;
+            let direction = 1; // 1: 恢复, -1: 挤压
+            let step = 0.05;
+            
+            const animation = setInterval(() => {
+                if (direction === -1) {
+                    scale -= step;
+                    if (scale <= 0.8) {
+                        direction = 1;
+                    }
+                } else {
+                    scale += step;
+                    if (scale >= 1) {
+                        clearInterval(animation);
+                        block.scaleY = 1;
+                        return;
+                    }
+                }
+                block.scaleY = scale;
+            }, 16);
+        }
+        
+        // 显示完美对齐动画
+        function showPerfectAnimation() {
+            // 重置动画
+            perfectMessage.classList.remove('animate');
+            void perfectMessage.offsetWidth; // 触发重排
+            
+            // 显示并添加动画
+            perfectMessage.style.display = 'block';
+            perfectMessage.classList.add('animate');
+            
+            // 移除完美消息的超时器
+            if (window.perfectMessageTimeout) {
+                clearTimeout(window.perfectMessageTimeout);
+            }
+            
+            // 设置新的超时器
+            window.perfectMessageTimeout = setTimeout(() => {
+                perfectMessage.style.display = 'none';
+                perfectMessage.classList.remove('animate');
+            }, 1000); // 增加显示时间到1秒
+        }
+        
+        // 显示分级鼓励消息
+        function showFeedbackMessage(cutPercentage) {
+            let message, color, soundType;
+            
+            if (cutPercentage <= 10) {
+                message = '漂亮！';
+                color = '#4CAF50'; // 亮绿色
+                soundType = 'perfect';
+            } else if (cutPercentage <= 25) {
+                message = '不错哦！';
+                color = '#ffeb3b'; // 淡黄色
+                soundType = 'good';
+            } else if (cutPercentage <= 50) {
+                message = '加油！';
+                color = '#ffeb3b'; // 淡黄色
+                soundType = 'keep';
+            } else {
+                message = '好险！';
+                color = '#ff9800'; // 橙色
+                soundType = 'close';
+            }
+            
+            // 播放鼓励提示音效
+            playFeedbackSound(soundType);
+            
+            // 重置动画
+            feedbackMessage.classList.remove('animate');
+            void feedbackMessage.offsetWidth; // 触发重排
+            
+            // 设置内容和样式
+            feedbackMessage.textContent = message;
+            feedbackMessage.style.color = color;
+            
+            // 显示并添加动画
+            feedbackMessage.style.display = 'block';
+            feedbackMessage.classList.add('animate');
+            
+            // 移除反馈消息的超时器
+            if (window.feedbackMessageTimeout) {
+                clearTimeout(window.feedbackMessageTimeout);
+            }
+            
+            // 设置新的超时器
+            window.feedbackMessageTimeout = setTimeout(() => {
+                feedbackMessage.style.display = 'none';
+                feedbackMessage.classList.remove('animate');
+            }, 1000); // 增加显示时间到1秒
+        }
+        
+        // 生成切除粒子效果
+        function generateCutParticles(currentBlock, topBlock) {
+            const overlapStart = Math.max(currentBlock.x, topBlock.x);
+            const overlapEnd = Math.min(
+                currentBlock.x + currentBlock.width,
+                topBlock.x + topBlock.width
+            );
+            
+            // 左侧切除部分
+            if (currentBlock.x < overlapStart) {
+                for (let i = currentBlock.x; i < overlapStart; i += 8) {
+                    for (let j = currentBlock.y; j < currentBlock.y + BLOCK_HEIGHT; j += 8) {
+                        createBlockParticle(i, j, -1);
+                    }
+                }
+            }
+            
+            // 右侧切除部分
+            if (currentBlock.x + currentBlock.width > overlapEnd) {
+                for (let i = overlapEnd; i < currentBlock.x + currentBlock.width; i += 8) {
+                    for (let j = currentBlock.y; j < currentBlock.y + BLOCK_HEIGHT; j += 8) {
+                        createBlockParticle(i, j, 1);
+                    }
+                }
+            }
+        }
+        
+        // 创建方块粒子
+        function createBlockParticle(x, y, direction) {
+            gameState.particles.push({
+                x: x,
+                y: y,
+                vx: direction * (Math.random() * 3 + 1),
+                vy: -Math.random() * 3 - 1,
+                life: 60,
+                size: Math.random() * 4 + 3,
+                color: `hsl(${Math.random() * 60 + 180}, 70%, 50%)`
+            });
+        }
+        
+        // 更新粒子
+        function updateParticles() {
+            gameState.particles = gameState.particles.filter(particle => {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.vy += 0.2; // 重力
+                particle.life--;
+                
+                // 绘制粒子
+                ctx.fillStyle = particle.color || '#ff6b6b';
+                ctx.fillRect(particle.x, particle.y, particle.size || 2, particle.size || 2);
+                
+                return particle.life > 0;
+            });
+        }
+        
+        // 游戏结束
+        function endGame() {
+            // 检查是否可以续命
+            if (!gameState.reviveUsed && gameState.lastBlock) {
+                // 暂停游戏
+                gameState.gameOver = true;
+                // 显示续命窗口
+                reviveWindow.style.display = 'block';
+            } else {
+                // 直接游戏结束
+                gameState.gameOver = true;
+                finalScoreElement.textContent = gameState.score;
+                finalHighScoreElement.textContent = gameState.highScore;
+                
+                // 检查是否打破记录
+                if (gameState.score > parseInt(localStorage.getItem('stackGameHighScore')) || localStorage.getItem('stackGameHighScore') === null) {
+                    newRecordElement.style.display = 'block';
+                } else {
+                    newRecordElement.style.display = 'none';
+                }
+                
+                // 播放游戏结束音效
+                playGameOverSound();
+                
+                // 短暂延迟0.2秒后显示结算界面
+                setTimeout(() => {
+                    gameOverElement.style.display = 'block';
+                    // 播放结束页面弹出音效
+                    playEndPageSound();
+                }, 200);
+            }
+        }
+        
+        // 观看广告续命
+        function watchAd() {
+            // 模拟广告播放
+            reviveWindow.style.display = 'none';
+            
+            // 显示广告播放提示
+            const adMessage = document.createElement('div');
+            adMessage.style.position = 'absolute';
+            adMessage.style.top = '50%';
+            adMessage.style.left = '50%';
+            adMessage.style.transform = 'translate(-50%, -50%)';
+            adMessage.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
+            adMessage.style.color = 'white';
+            adMessage.style.padding = '20px';
+            adMessage.style.borderRadius = '10px';
+            adMessage.style.zIndex = '20';
+            adMessage.textContent = '广告播放中...';
+            document.querySelector('.game-container').appendChild(adMessage);
+            
+            // 2秒后广告结束
+            setTimeout(() => {
+                // 移除广告提示
+                adMessage.remove();
+                
+                // 恢复游戏
+                gameState.gameOver = false;
+                gameState.reviveUsed = true; // 标记已经使用了续命机会
+                
+                // 生成新的方块，让用户自己操作
+                generateNextBlock();
+                
+                // 重新开始游戏循环
+                gameLoop();
+            }, 2000);
+        }
+        
+        // 结束游戏（续命窗口中）
+        function endGameAfterRevive() {
+            reviveWindow.style.display = 'none';
+            finalScoreElement.textContent = gameState.score;
+            finalHighScoreElement.textContent = gameState.highScore;
+            
+            // 检查是否打破记录
+            if (gameState.score > parseInt(localStorage.getItem('stackGameHighScore')) || localStorage.getItem('stackGameHighScore') === null) {
+                newRecordElement.style.display = 'block';
+            } else {
+                newRecordElement.style.display = 'none';
+            }
+            
+            // 播放游戏结束音效
+            playGameOverSound();
+            
+            // 短暂延迟0.2秒后显示结算界面
+            setTimeout(() => {
+                gameOverElement.style.display = 'block';
+                // 播放结束页面弹出音效
+                playEndPageSound();
+            }, 200);
+        }
+        
+        // 重新开始游戏
+        function restartGame() {
+            gameState = {
+                currentBlock: {
+                    x: -BASE_BLOCK_WIDTH,
+                    y: 20,
+                    width: BASE_BLOCK_WIDTH,
+                    direction: 1,
+                    fallSpeed: 0
+                },
+                stack: [],
+                score: 0,
+                highScore: gameState.highScore,
+                gameOver: false,
+                falling: false,
+                particles: [],
+                moveSpeed: INITIAL_MOVE_SPEED,
+                baseWidth: BASE_BLOCK_WIDTH,
+                reviveUsed: false, // 重置续命机会
+                lastBlock: null
+            };
+            
+            // 重新初始化堆栈
+            gameState.stack.push({
+                x: (CANVAS_WIDTH - BASE_BLOCK_WIDTH) / 2,
+                y: BASE_Y,
+                width: BASE_BLOCK_WIDTH
+            });
+            
+            // 重置UI
+            scoreElement.textContent = '0';
+            highScoreElement.textContent = gameState.highScore;
+            currentScoreElement.textContent = '0';
+            maxScoreElement.textContent = gameState.highScore;
+            gameOverElement.style.display = 'none';
+            reviveWindow.style.display = 'none';
+            
+            // 重新开始游戏循环
+            gameLoop();
+        }
+        
+        // 启动游戏
+        init();
+    </script>
+</body>
+</html>
