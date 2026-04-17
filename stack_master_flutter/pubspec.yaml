@@ -1,0 +1,24 @@
+name: stack_master
+description: 堆叠大师 - 一个有趣的堆叠方块游戏
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flame: ^1.10.0
+  flame_audio: ^2.1.0
+  shared_preferences: ^2.2.0
+  audioplayers: ^5.2.0
+  provider: ^6.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true

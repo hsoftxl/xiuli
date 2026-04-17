@@ -325,7 +325,7 @@
         /* 护盾提示 */
         .shield-text {
             position: absolute;
-            top: 40%;
+            top: 45%;
             left: 50%;
             transform: translate(-50%, -50%);
             font-size: 28px;
@@ -376,7 +376,7 @@
         /* 反馈消息 */
         .feedback-text {
             position: absolute;
-            top: 35%;
+            top: 25%;
             left: 50%;
             transform: translate(-50%, -50%);
             font-size: 36px;
@@ -496,7 +496,7 @@
             border-radius: 20px;
             text-align: center;
             z-index: 20;
-            display: none;
+            display: none !important;
             width: 80%;
             max-width: 300px;
             border: 2px solid rgba(255,255,255,0.2);
@@ -640,11 +640,12 @@
             justify-content: center;
             align-items: center;
             z-index: 30;
+            opacity: 1;
         }
         
         .game-over-screen.show {
             display: flex;
-            animation: fadeIn 0.5s ease-out;
+            animation: fadeIn 0.5s ease-out forwards;
         }
         
         .game-over-screen h2 {
@@ -758,6 +759,171 @@
             border-radius: 50%;
             pointer-events: none;
         }
+        
+        /* 设置面板 */
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .settings-content {
+            background: rgba(30, 20, 50, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px 25px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 350px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        
+        .settings-content h3 {
+            color: white;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            color: white;
+            font-size: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* 开关样式 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: .3s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(135deg, #ff6b9d, #ffa07a);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        
+        .clear-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .clear-btn:hover {
+            background: #ff4757;
+            transform: scale(1.05);
+        }
+        
+        .close-settings-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .close-settings-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 全部通关祝贺界面 */
+        #allCompleteScreen {
+            background: linear-gradient(135deg, rgba(26, 10, 46, 0.95), rgba(22, 33, 62, 0.95));
+        }
+
+        #allCompleteScreen h2 {
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                text-shadow: 0 0 30px #ffd700, 0 0 60px #ff6b9d;
+                transform: scale(1);
+            }
+            50% {
+                text-shadow: 0 0 50px #ffd700, 0 0 100px #ff6b9d;
+                transform: scale(1.05);
+            }
+        }
+
+        #allCompleteScreen .stat-item {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        #allCompleteScreen .stat-item:nth-child(1) { animation-delay: 0.2s; }
+        #allCompleteScreen .stat-item:nth-child(2) { animation-delay: 0.5s; }
+        #allCompleteScreen .stat-item:nth-child(3) { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
     </style>
 </head>
 <body>
@@ -854,6 +1020,47 @@
                 <button class="next-level-btn" onclick="nextLevel()">▶ 下一关</button>
                 <button class="home-game-btn" onclick="goToMenu()">🏠 返回主页</button>
             </div>
+            
+            <!-- 全部通关祝贺界面 -->
+            <div class="game-over-screen" id="allCompleteScreen">
+                <h2 style="color: #ffd700; font-size: 42px; text-shadow: 0 0 30px #ffd700;">🏆 登峰造极 🏆</h2>
+                <div class="game-stats">
+                    <p class="stat-item" style="font-size: 28px; color: #ffd700;">恭喜！已通关所有关卡！</p>
+                    <p class="stat-item" style="font-size: 20px; margin-top: 30px;">你是真正的堆叠大师！</p>
+                    <p class="stat-item" style="font-size: 16px; color: rgba(255,255,255,0.6); margin-top: 40px;">感谢游玩</p>
+                </div>
+                <button class="restart-game-btn" onclick="goToMenuFromComplete()" style="margin-top: 40px;">🏠 返回主页</button>
+            </div>
+        </div>
+        
+        <!-- 设置面板 -->
+        <div class="settings-panel" id="settingsPanel">
+            <div class="settings-content">
+                <h3>⚙️ 设置</h3>
+                
+                <div class="setting-item">
+                    <span>🔊 音效</span>
+                    <label class="switch">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <span>📳 震动</span>
+                    <label class="switch">
+                        <input type="checkbox" id="vibrateToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <span>🏆 最高纪录</span>
+                    <button class="clear-btn" onclick="clearHighScore()">清除</button>
+                </div>
+                
+                <button class="close-settings-btn" onclick="closeSettings()">关 闭</button>
+            </div>
         </div>
     </div>
     
@@ -868,22 +1075,22 @@
         const INITIAL_MOVE_SPEED = 2.5;
         const SPEED_INCREMENT = 0.2;
         const SPEED_INCREMENT_INTERVAL = 5;
-        const MAX_MOVE_SPEED = 5;
+        const MAX_MOVE_SPEED = 8;
         const PERFECT_THRESHOLD = 2;
-        const MIN_BLOCK_WIDTH = 10;
+        const OVERLAP_TOLERANCE = 0.5;  // 重叠容差，避免浮点数误差
         
         // ==================== 关卡配置 ====================
         const levels = [
-            { level: 1, target: 3, baseWidth: 150, speed: 2.0, special: null },
-            { level: 2, target: 5, baseWidth: 140, speed: 2.2, special: null },
-            { level: 3, target: 8, baseWidth: 130, speed: 2.5, special: null },
-            { level: 4, target: 10, baseWidth: 120, speed: 2.8, special: "reverse" },
-            { level: 5, target: 12, baseWidth: 110, speed: 3.0, special: "colorChange" },
-            { level: 6, target: 15, baseWidth: 100, speed: 3.3, special: "speedWave" },
-            { level: 7, target: 18, baseWidth: 90, speed: 3.6, special: "fakeShake" },
-            { level: 8, target: 20, baseWidth: 80, speed: 4.0, special: "baseShake" },
-            { level: 9, target: 25, baseWidth: 75, speed: 4.5, special: "waveAndReverse" },
-            { level: 10, target: 30, baseWidth: 70, speed: 5.0, special: "all" }
+            { level: 1, target: 3, baseWidth: 150, speed: 3.5, special: null },
+            { level: 2, target: 5, baseWidth: 140, speed: 3.8, special: null },
+            { level: 3, target: 8, baseWidth: 130, speed: 4.2, special: null },
+            { level: 4, target: 10, baseWidth: 120, speed: 4.5, special: "reverse" },
+            { level: 5, target: 12, baseWidth: 110, speed: 4.8, special: "colorChange" },
+            { level: 6, target: 15, baseWidth: 100, speed: 5.0, special: "speedWave" },
+            { level: 7, target: 18, baseWidth: 90, speed: 5.2, special: "fakeShake" },
+            { level: 8, target: 20, baseWidth: 80, speed: 5.5, special: "baseShake" },
+            { level: 9, target: 25, baseWidth: 75, speed: 5.8, special: "waveAndReverse" },
+            { level: 10, target: 30, baseWidth: 70, speed: 6.0, special: "all" }
         ];
         
         // ==================== 音频上下文 ====================
@@ -912,6 +1119,7 @@
             particles: [],
             edgeParticles: [],
             shields: 0,
+            shieldsUsed: 0,
             maxShields: 3,
             perfectCount: 0,
             currentLevel: 1,
@@ -945,6 +1153,7 @@
         const completedScore = document.getElementById('completedScore');
         const usedShields = document.getElementById('usedShields');
         const menuHighScore = document.getElementById('menuHighScore');
+        const settingsPanel = document.getElementById('settingsPanel');
         
         // ==================== 工具函数 ====================
         function updateCanvasSize() {
@@ -1160,6 +1369,7 @@
             gameState.score = 0;
             gameState.combo = 0;
             gameState.shields = 0;
+            gameState.shieldsUsed = 0;
             gameState.perfectCount = 0;
             gameState.moveSpeed = currentLevelConfig.speed;
             gameState.gameOver = false;
@@ -1177,11 +1387,13 @@
             
             generateNewBlock();
             
-            // 显示中央提示3秒后消失
-            centerHint.classList.add('show');
-            setTimeout(() => {
-                centerHint.classList.remove('show');
-            }, 3000);
+            // 只在第1关显示中央提示
+            if (gameState.currentLevel === 1) {
+                centerHint.classList.add('show');
+                setTimeout(() => {
+                    centerHint.classList.remove('show');
+                }, 3000);
+            }
             
             // 启动游戏循环
             requestAnimationFrame(gameLoop);
@@ -1205,7 +1417,11 @@
             // 解锁下一关
             if (gameState.currentLevel < levels.length) {
                 gameState.highestUnlockedLevel = Math.max(gameState.highestUnlockedLevel, gameState.currentLevel + 1);
-                localStorage.setItem('stackGameHighestLevel', gameState.highestUnlockedLevel);
+                try {
+                    localStorage.setItem('stackGameHighestLevel', gameState.highestUnlockedLevel);
+                } catch (e) {
+                    console.warn('localStorage 写入失败:', e);
+                }
             }
             
             // 播放胜利音效
@@ -1217,7 +1433,7 @@
             // 更新通关界面信息
             completedLevel.textContent = gameState.currentLevel;
             completedScore.textContent = gameState.score;
-            usedShields.textContent = 3 - gameState.shields; // 假设初始3个护盾，使用的数量
+            usedShields.textContent = gameState.shieldsUsed;
             
             // 显示通关界面
             levelCompleteScreen.classList.add('show');
@@ -1278,6 +1494,12 @@
         }
         
         function generateNewBlock() {
+            // 空栈保护
+            if (gameState.stack.length === 0) {
+                console.error('generateNewBlock: stack is empty');
+                return;
+            }
+            
             const lastBlock = gameState.stack[gameState.stack.length - 1];
             let direction = 1; // 默认向右
             
@@ -1290,7 +1512,7 @@
                 y: 60,
                 width: lastBlock.width,
                 direction: direction,
-                fallSpeed: 8,
+                fallSpeed: 15,
                 rotation: 0,
                 scaleY: 1,
                 scaleX: 1
@@ -1311,7 +1533,7 @@
             if (gameState.falling && gameState.currentBlock) {
                 // 根据层数调整下落速度
                 const speedBonus = Math.floor(gameState.score / 10);
-                const adjustedFallSpeed = 8 + speedBonus;
+                const adjustedFallSpeed = 15 + speedBonus;
                 
                 gameState.currentBlock.y += adjustedFallSpeed;
                 
@@ -1388,12 +1610,17 @@
             const overlapEnd = Math.min(currentBlock.x + currentBlock.width, topBlock.x + topBlock.width);
             const overlapWidth = overlapEnd - overlapStart;
             
-            if (overlapWidth <= 0) {
+            // 调试日志（可选，发布时可删除）
+            console.log(`重叠宽度: ${overlapWidth}, 当前方块x: ${currentBlock.x}, 下方方块x: ${topBlock.x}`);
+            
+            // 第一优先级：检查是否完全没有重叠（增加容差）
+            if (overlapWidth < OVERLAP_TOLERANCE) {
                 gameState.lastBlock = {...currentBlock};
-                triggerReviveOrGameOver();
+                triggerReviveOrGameOver('完全悬空了！');
                 return;
             }
             
+            // 第三优先级：正常堆叠逻辑（只有重叠宽度足够时才执行以下代码）
             const isPerfect = Math.abs(currentBlock.x - topBlock.x) < PERFECT_THRESHOLD && 
                              Math.abs((currentBlock.x + currentBlock.width) - (topBlock.x + topBlock.width)) < PERFECT_THRESHOLD;
             
@@ -1435,7 +1662,10 @@
                 gameState.perfectCount = 0; // 重置完美计数
                 comboDisplay.classList.remove('show');
                 
-                const cutPercentage = ((currentBlock.width - overlapWidth) / currentBlock.width) * 100;
+                let cutPercentage = 0;
+                if (currentBlock.width > 0) {
+                    cutPercentage = ((currentBlock.width - overlapWidth) / currentBlock.width) * 100;
+                }
                 playLandingSound();
                 
                 if (cutPercentage <= 10) {
@@ -1451,6 +1681,7 @@
                 createCutParticles(currentBlock, topBlock, cutPercentage);
             }
             
+            // 创建新方块并加入堆栈
             const newBlock = {
                 x: overlapStart,
                 y: topBlock.y - BLOCK_HEIGHT,
@@ -1471,12 +1702,11 @@
             
             if (gameState.score > gameState.highScore) {
                 gameState.highScore = gameState.score;
-                localStorage.setItem('stackGameHighScore', gameState.highScore);
-            }
-            
-            if (overlapWidth < MIN_BLOCK_WIDTH) {
-                triggerReviveOrGameOver();
-                return;
+                try {
+                    localStorage.setItem('stackGameHighScore', gameState.highScore);
+                } catch (e) {
+                    console.warn('localStorage 写入失败:', e);
+                }
             }
             
             if (gameState.score % SPEED_INCREMENT_INTERVAL === 0) {
@@ -1489,11 +1719,17 @@
             gameState.falling = false;
         }
         
-        function triggerReviveOrGameOver() {
+        function triggerReviveOrGameOver(reason = '') {
+            // 如果有原因说明，显示提示
+            if (reason) {
+                showFeedback(reason, '#ff6b6b');
+            }
+            
             // 检查是否有护盾
             if (gameState.shields > 0) {
                 // 消耗1个护盾
                 gameState.shields--;
+                gameState.shieldsUsed++;
                 updateShieldsDisplay();
                 showShieldText('🛡️ 护盾抵消了失误！');
                 
@@ -1504,7 +1740,7 @@
                     y: 60,
                     width: lastBlock.width,
                     direction: gameState.currentBlock ? gameState.currentBlock.direction : 1,
-                    fallSpeed: 8,
+                    fallSpeed: 15,
                     rotation: 0,
                     scaleY: 1,
                     scaleX: 1
@@ -1521,13 +1757,8 @@
                 return;
             }
             
-            if (!gameState.reviveUsed) {
-                gameState.gameOver = true;
-                gameState.paused = true;
-                reviveWindow.classList.add('show');
-            } else {
-                endGame();
-            }
+            // 没有护盾时，直接结束游戏
+            endGame();
         }
         
         function endGame() {
@@ -1701,6 +1932,11 @@
                 return p.life > 0;
             });
             
+            // 限制粒子数量，防止无限累积
+            if (gameState.particles.length > 500) {
+                gameState.particles = gameState.particles.slice(-300);
+            }
+            
             gameState.edgeParticles = gameState.edgeParticles.filter(p => {
                 p.x += p.vx;
                 p.y += p.vy;
@@ -1708,6 +1944,11 @@
                 p.life -= 0.015;
                 return p.life > 0;
             });
+            
+            // 限制边缘粒子数量
+            if (gameState.edgeParticles.length > 200) {
+                gameState.edgeParticles = gameState.edgeParticles.slice(-100);
+            }
         }
         
         function drawParticles() {
@@ -1816,16 +2057,71 @@
             initGame();
         }
         
+        // 显示全部通关祝贺界面
+        function showAllCompleteScreen() {
+            const allCompleteScreen = document.getElementById('allCompleteScreen');
+            allCompleteScreen.classList.add('show');
+            allCompleteScreen.style.display = 'flex';
+            
+            // 播放胜利音效
+            playVictorySound();
+            
+            // 先清理之前的粒子
+            gameState.particles = [];
+            gameState.edgeParticles = [];
+            
+            // 创建彩带（减少数量，从200减到80，避免卡顿）
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    createConfetti();
+                }, i * 15);
+            }
+        }
+
+        // 从全部通关界面返回主页
+        function goToMenuFromComplete() {
+            playButtonSound();
+            
+            // 1. 清除所有粒子（立即停止动画）
+            gameState.particles = [];
+            gameState.edgeParticles = [];
+            
+            // 2. 隐藏祝贺界面
+            const allCompleteScreen = document.getElementById('allCompleteScreen');
+            allCompleteScreen.classList.remove('show');
+            allCompleteScreen.style.display = 'none';
+            
+            // 3. 返回主菜单
+            gameContainer.classList.remove('active');
+            mainMenu.classList.remove('hidden');
+            menuHighScore.textContent = `🏆 历史最高: ${gameState.highScore} 层`;
+            applyThemeToMainMenu();
+        }
+
         function nextLevel() {
             playButtonSound();
             levelCompleteScreen.classList.remove('show');
             
-            // 增加当前关卡
-            if (gameState.currentLevel < levels.length) {
-                gameState.currentLevel++;
+            // 保存当前护盾数量
+            const savedShields = gameState.shields;
+            
+            // 检查是否还有下一关
+            if (gameState.currentLevel >= levels.length) {
+                // 已通关所有关卡
+                levelCompleteScreen.classList.remove('show');
+                showAllCompleteScreen();
+                return;
             }
             
+            // 增加当前关卡
+            gameState.currentLevel++;
+            
+            // 重新初始化游戏
             initGame();
+            
+            // 恢复护盾（不超过最大值）
+            gameState.shields = Math.min(savedShields, gameState.maxShields);
+            updateShieldsDisplay();
         }
         
         function goToMenu() {
@@ -1837,6 +2133,7 @@
             gameContainer.classList.remove('active');
             mainMenu.classList.remove('hidden');
             menuHighScore.textContent = `🏆 历史最高: ${gameState.highScore} 层`;
+            applyThemeToMainMenu();
         }
         
         function startGame() {
@@ -1853,39 +2150,106 @@
             const themeKeys = Object.keys(themes);
             const currentIndex = themeKeys.indexOf(gameState.theme);
             gameState.theme = themeKeys[(currentIndex + 1) % themeKeys.length];
+            
+            // 更新主菜单背景（如果主菜单正在显示）
+            if (!mainMenu.classList.contains('hidden')) {
+                applyThemeToMainMenu();
+            }
+            
+            // 显示当前主题名称提示
+            const themeNames = { candy: '🍬 糖果乐园', ocean: '🌊 深海之梦', sunset: '🌅 日落黄昏' };
+            showFeedback(themeNames[gameState.theme], '#ffffff');
+            setTimeout(() => feedbackText.classList.remove('show'), 800);
+        }
+        
+        function applyThemeToMainMenu() {
+            const colors = themes[gameState.theme].backgroundGradient;
+            mainMenu.style.background = `linear-gradient(180deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%)`;
         }
         
         function openSettings() {
+            console.log('openSettings called'); // 调试用，可删除
             playButtonSound();
-            alert('设置功能开发中...');
+            settingsPanel.style.display = 'flex';
+            // 从localStorage加载设置状态
+            const soundEnabled = localStorage.getItem('stackGameSound') !== 'false';
+            const vibrateEnabled = localStorage.getItem('stackGameVibrate') !== 'false';
+            const soundToggle = document.getElementById('soundToggle');
+            const vibrateToggle = document.getElementById('vibrateToggle');
+            if (soundToggle) {
+                soundToggle.checked = soundEnabled;
+            }
+            if (vibrateToggle) {
+                vibrateToggle.checked = vibrateEnabled;
+            }
+            masterVolume = soundEnabled ? 0.5 : 0;
+        }
+        
+        // 关闭设置
+        function closeSettings() {
+            playButtonSound();
+            settingsPanel.style.display = 'none';
+        }
+        
+        // 清除最高纪录
+        function clearHighScore() {
+            playButtonSound();
+            if (confirm('确定要清除最高纪录吗？')) {
+                gameState.highScore = 0;
+                try {
+                    localStorage.setItem('stackGameHighScore', 0);
+                } catch (e) {
+                    console.warn('localStorage 写入失败:', e);
+                }
+                menuHighScore.textContent = `🏆 历史最高: 0 层`;
+                showFeedback('最高纪录已清除', '#ff6b6b');
+                setTimeout(() => feedbackText.classList.remove('show'), 1000);
+            }
         }
         
         function watchAd() {
             playButtonSound();
             reviveWindow.classList.remove('show');
             
-            const adOverlay = document.createElement('div');
-            adOverlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);display:flex;justify-content:center;align-items:center;z-index:1000;';
-            adOverlay.innerHTML = '<p style="color:white;font-size:24px;">广告播放中...</p>';
-            document.body.appendChild(adOverlay);
+            // ========== 注释模拟广告播放逻辑 ==========
+            // const adOverlay = document.createElement('div');
+            // adOverlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);display:flex;justify-content:center;align-items:center;z-index:1000;';
+            // adOverlay.innerHTML = '<p style="color:white;font-size:24px;">广告播放中...</p>';
+            // document.body.appendChild(adOverlay);
+            // 
+            // setTimeout(() => {
+            //     adOverlay.remove();
+            //     gameState.reviveUsed = true;
+            //     gameState.gameOver = false;
+            //     gameState.paused = false;
+            //     
+            //     const lastBlock = gameState.stack[gameState.stack.length - 1];
+            //     gameState.currentBlock = {
+            //         x: lastBlock.x,
+            //         y: 60,
+            //         width: lastBlock.width,
+            //         direction: 1,
+            //         fallSpeed: 0
+            //     };
+            //     
+            //     gameLoop();
+            // }, 2000);
             
-            setTimeout(() => {
-                adOverlay.remove();
-                gameState.reviveUsed = true;
-                gameState.gameOver = false;
-                gameState.paused = false;
-                
-                const lastBlock = gameState.stack[gameState.stack.length - 1];
-                gameState.currentBlock = {
-                    x: lastBlock.x,
-                    y: 60,
-                    width: lastBlock.width,
-                    direction: 1,
-                    fallSpeed: 0
-                };
-                
-                gameLoop();
-            }, 2000);
+            // ========== 直接发放续命奖励的模拟成功逻辑 ==========
+            gameState.reviveUsed = true;
+            gameState.gameOver = false;
+            gameState.paused = false;
+            
+            const lastBlock = gameState.stack[gameState.stack.length - 1];
+            gameState.currentBlock = {
+                x: lastBlock.x,
+                y: 60,
+                width: lastBlock.width,
+                direction: 1,
+                fallSpeed: 0
+            };
+            
+            gameLoop();
         }
         
         // ==================== 事件监听 ====================
@@ -1924,6 +2288,137 @@
         
         // 初始化菜单显示
         menuHighScore.textContent = `🏆 历史最高: ${gameState.highScore} 层`;
+        applyThemeToMainMenu();
+        
+        // 监听开关变化（确保DOM加载完成后再绑定）
+        function bindSettingsEvents() {
+            const soundToggle = document.getElementById('soundToggle');
+            const vibrateToggle = document.getElementById('vibrateToggle');
+            
+            if (soundToggle) {
+                soundToggle.addEventListener('change', function(e) {
+                    masterVolume = e.target.checked ? 0.5 : 0;
+                    try {
+                        localStorage.setItem('stackGameSound', e.target.checked);
+                    } catch (err) {
+                        console.warn('localStorage 写入失败:', err);
+                    }
+                    if (e.target.checked) {
+                        // 注意：playButtonSound 需要音频上下文已初始化
+                        if (audioInitialized) {
+                            playButtonSound();
+                        }
+                    }
+                });
+            }
+            
+            if (vibrateToggle) {
+                vibrateToggle.addEventListener('change', function(e) {
+                    try {
+                        localStorage.setItem('stackGameVibrate', e.target.checked);
+                    } catch (err) {
+                        console.warn('localStorage 写入失败:', err);
+                    }
+                    if (e.target.checked && navigator.vibrate) {
+                        navigator.vibrate(10);
+                    }
+                });
+            }
+        }
+        
+        // ==================== 开发者隐藏测试功能 ====================
+        let titleClickCount = 0;
+        let titleClickTimer = null;
+        let versionClickCount = 0;
+        let versionClickTimer = null;
+
+        function bindDeveloperMode() {
+            // 标题点击5次：跳到第10关开始游戏
+            const menuTitle = document.querySelector('.menu-title');
+            if (menuTitle) {
+                menuTitle.addEventListener('click', function() {
+                    titleClickCount++;
+                    
+                    if (titleClickTimer) {
+                        clearTimeout(titleClickTimer);
+                    }
+                    
+                    titleClickTimer = setTimeout(() => {
+                        titleClickCount = 0;
+                    }, 1000); // 1秒内不点就重置
+                    
+                    if (titleClickCount >= 5) {
+                        titleClickCount = 0;
+                        clearTimeout(titleClickTimer);
+                        
+                        // 强制设置当前关卡为第10关
+                        gameState.currentLevel = 10;
+                        
+                        // 如果主菜单还开着，关掉它并开始游戏
+                        if (!mainMenu.classList.contains('hidden')) {
+                            mainMenu.classList.add('hidden');
+                            gameContainer.classList.add('active');
+                            updateCanvasSize();
+                        }
+                        
+                        // 初始化第10关
+                        initGame();
+                        
+                        // 显示测试提示
+                        showFeedback('🔬 测试模式：第10关', '#ffd700');
+                        setTimeout(() => feedbackText.classList.remove('show'), 2000);
+                        
+                        console.log('✅ 开发者模式：已跳到第10关');
+                    }
+                });
+            }
+
+            // 版本号点击3次：直接弹出全部通关祝贺界面
+            const versionElement = document.querySelector('.menu-version');
+            if (versionElement) {
+                versionElement.addEventListener('click', function() {
+                    versionClickCount++;
+                    
+                    if (versionClickTimer) {
+                        clearTimeout(versionClickTimer);
+                    }
+                    
+                    versionClickTimer = setTimeout(() => {
+                        versionClickCount = 0;
+                    }, 1000);
+                    
+                    if (versionClickCount >= 3) {
+                        versionClickCount = 0;
+                        clearTimeout(versionClickTimer);
+                        
+                        // 强制设置当前关卡为第10关
+                        gameState.currentLevel = 10;
+                        
+                        // 如果主菜单还开着，关掉它
+                        if (!mainMenu.classList.contains('hidden')) {
+                            mainMenu.classList.add('hidden');
+                            gameContainer.classList.add('active');
+                        }
+                        
+                        // 显示全部通关祝贺界面
+                        showAllCompleteScreen();
+                        
+                        console.log('✅ 全部通关祝贺界面已弹出（版本号点3次）');
+                    }
+                });
+            }
+        }
+
+        // 在DOM加载完成后绑定事件
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                bindSettingsEvents();
+                bindDeveloperMode();
+            });
+        } else {
+            bindSettingsEvents();
+            bindDeveloperMode();
+        }
     </script>
 </body>
 </html>

@@ -1,0 +1,46 @@
+========================================
+  堆叠大师 - Flutter 版本运行指南
+========================================
+
+快速开始（3步）：
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+第1步：打开文件夹
+      进入：c:\Users\xl198\Documents\trae_projects\vb\stack_master_flutter
+
+第2步：运行启动脚本
+      双击运行以下任一文件：
+      • Start-FlutterGame.ps1  (PowerShell版本，推荐)
+      • EASY_RUN.bat          (批处理版本)
+
+第3步：等待游戏启动
+      脚本会自动完成所有操作！
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+如果脚本无法运行，请手动执行：
+
+1. 打开 PowerShell
+2. 输入：
+   cd c:\Users\xl198\Documents\trae_projects\vb\stack_master_flutter
+   
+3. 初始化项目（仅第一次）：
+   Copy-Item -Recurse lib lib_backup
+   flutter create --org com.stackmaster .
+   Remove-Item -Recurse -Force lib
+   Copy-Item -Recurse lib_backup lib
+   
+4. 安装依赖：
+   flutter pub get
+   
+5. 运行游戏：
+   flutter run -d windows
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+常见问题：
+• 如果提示找不到 flutter，请确保已安装 Flutter SDK
+• Flutter 下载地址：https://flutter.dev/docs/get-started/install/windows
+• 推荐解压到：C:\flutter
+
+祝你玩得开心！🎮
